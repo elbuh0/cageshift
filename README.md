@@ -112,6 +112,7 @@ Passwords and keys are never in the code. They are stored as Modal / Colab "secr
 * **Biased photos:** mostly from one conflict, with more dramatic or damaged vehicles than usual. All 13 Wikimedia tanks added to training are T-72s.
 * **Stable Diffusion 1.5 cannot draw anti-drone screens reliably,** especially from above.
 * **What I would fix next:** collect more drone footage of screened vehicles from more sources, because the wide ranges are the main weakness. Teach the image generator what screened vehicles look like before using it (e.g. textual inversion or LoRA fine-tuning, and ControlNet to keep the screen's shape). Check generated images automatically (CLIP scores plus an AI judge tested against the 155 hand-reviewed images). Add an "other vehicle" class.
+* * **Sources:** UCLA CSX 455 course material and LLM.
 
 ## Responsible release
 Model card on Hugging Face (also at `/v1/model-card`), AI-made images labelled with C2PA, a limit on requests per user, a log line for every request (no photos or IP addresses stored), tests with broken or misleading uploads, no keys in the code. Details: [docs/RESPONSIBLE_SHIPPING.md](docs/RESPONSIBLE_SHIPPING.md). The photos themselves are not published (third-party copyright); the photo list keeps only source references.
