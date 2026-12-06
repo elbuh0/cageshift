@@ -1,0 +1,5 @@
+file,source,vehicle,caged,platform,angle,split,screen_type
+train/t72_0001.jpg,yt_abc123,tank,no,drone,top,train,
+train/btr82_0004.jpg,commons_File:BTR-82A.jpg,apc,no,ground,side,train,
+test_caged/t80_cage_0002.jpg,tg_channel_x_2025-03-14,tank,yes,drone,oblique,test_caged,cage
+refs/t72_hedge_0001.jpg,dvids_912345,tank,yes,ground,front,caged_ref,hedgehog

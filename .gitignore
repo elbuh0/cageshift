@@ -1,0 +1,20 @@
+# data & artifacts (images are third-party; never commit)
+dataset/
+data/
+artifacts/
+release/
+*.jpg
+*.jpeg
+*.png
+!docs/*.png
+*.npz
+# secrets
+secrets/
+*.pem
+.env
+# python
+__pycache__/
+*.pyc
+.pytest_cache/
+.venv/
+.ipynb_checkpoints/

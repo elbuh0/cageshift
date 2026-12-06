@@ -1,0 +1,56 @@
+# cageshift experiment + service config. One file drives Colab, `modal run` and the deployed app.
+# Commit this file. Never put secrets here.
+
+data:
+  manifest: manifest.csv          # relative to the data root
+  columns:                        # role: your CSV column name
+    filename: file
+    source: source
+    vehicle_type: vehicle
+    caged: caged
+    platform: platform
+    angle: angle
+    split: split
+    origin: origin                # OPTIONAL: archive (Wikimedia) | combat. Enables the combat-only comparison.
+    screen_type: screen_type      # OPTIONAL column (cage / roof_screen / hedgehog / ...). Remove the line if absent.
+  split_names:                    # role: your split label
+    train: train
+    val: val
+    test_clean: test_clean
+    test_caged: test_caged
+    caged_ref: caged_ref
+  tank_labels: [tank, mbt]        # vehicle_type values counted as "tank"; everything else = not_tank
+  screen_types: null              # e.g. [hedgehog] to restrict caged test + refs to one screen type; null = all
+
+model:
+  backbone: "clip:openai/clip-vit-large-patch14"   # or clip:openai/clip-vit-base-patch16 / dino:facebook/dinov2-base
+  c_grid: [0.01, 0.1, 1, 10, 100]
+  refit_on_train_plus_val: true
+
+experiment:
+  min_drop_pp: 10                 # PRE-REGISTERED meaningful drop. Do not change after seeing Phase 1.
+  force_phases_2_3: false
+  k_shots: [5, 10, 20]
+  n_repeats: 10
+  sd_per_ref: [2, 5]
+  seed: 42
+  n_boot: 5000
+
+sd:
+  model: "stable-diffusion-v1-5/stable-diffusion-v1-5"
+  strength: 0.5
+  steps: 30
+  guidance: 7.5
+  reject: [v100_na__sd3.png, v101_na__sd0.png, v101_na__sd2.png, v101_na__sd3.png, v101_na__sd4.png, v102_na__sd3.png, v103_na__sd4.png, v104_na__sd0.png, v104_na__sd1.png, v104_na__sd2.png, v104_na__sd3.png, v104_na__sd4.png, v105_na__sd0.png, v105_na__sd1.png, v105_na__sd2.png, v105_na__sd3.png, v105_na__sd4.png, v24_006__sd0.png, v24_006__sd1.png, v24_006__sd2.png, v24_006__sd3.png, v24_006__sd4.png, v25_t012__sd1.png, v26_t013__sd0.png, v26_t013__sd1.png, v26_t013__sd2.png, v26_t013__sd3.png, v26_t013__sd4.png, v27_t029__sd0.png, v28_t036__sd4.png, v29_t024__sd0.png, v29_t024__sd3.png, v33_t004__sd0.png, v33_t004__sd1.png, v33_t004__sd2.png, v33_t004__sd3.png, v33_t004__sd4.png, v34_t024__sd0.png, v34_t024__sd1.png, v34_t024__sd2.png, v34_t024__sd3.png, v34_t024__sd4.png, v35_t042__sd3.png, v35_t042__sd4.png, v44_t008__sd2.png, v44_t008__sd3.png, v44_t008__sd4.png, v45_t049__sd0.png, v45_t049__sd1.png, v45_t049__sd2.png, v45_t049__sd4.png, v46_t00__sd3.png, v47_t005__sd0.png, v47_t005__sd1.png, v47_t005__sd2.png, v47_t005__sd3.png, v47_t005__sd4.png, v48_t032__sd0.png, v48_t032__sd1.png, v48_t032__sd2.png, v48_t032__sd3.png, v48_t032__sd4.png, v69_t059__sd1.png, v69_t059__sd4.png, v73_t045__sd0.png, v73_t045__sd1.png, v73_t045__sd2.png, v73_t045__sd3.png, v73_t045__sd4.png, v93_na__sd0.png, v93_na__sd2.png, v93_na__sd3.png, v93_na__sd4.png, v94_na__sd0.png, v94_na__sd1.png, v94_na__sd2.png, v94_na__sd4.png, v97_na__sd0.png, v97_na__sd1.png, v97_na__sd2.png, v97_na__sd4.png, v98_na__sd1.png]                      # filenames rejected in manual review, e.g. [ref003_1.png]
+
+serve:
+  # Which probe the live service uses after an experiment run:
+  #   clean_only  = Phase 1 probe
+  #   real_refs   = clean train(+val) + ALL caged refs
+  #   real_refs_sd = above + kept SD images (use only if Phase 3 showed SD helps)
+  condition: clean_only
+  ood_threshold: 0.5              # min P(armored vehicle) from CLIP zero-shot gate, else "out_of_scope"
+  max_upload_mb: 8
+  max_pixels: 40000000
+  rate_limit_per_minute: 20       # per client IP, per container
+  contact: "NA"
